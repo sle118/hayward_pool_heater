@@ -41,7 +41,7 @@ The following pool heaters have been tested and are known to be compatible with 
 
 ## Success Stories
 
-Community examples are collected under [docs/success-stories](docs/success-stories/index.md). They include a reported [Hayward HP55TR E08 bypass and Home Assistant control installation](docs/success-stories/hp55tr-e08-bypass.md) and an [HP65A/PC1000 compatibility report](docs/success-stories/hp65a-pc1000.md).
+Community examples are collected under [docs/success-stories](docs/success-stories/index.md). They include a reported [Hayward HP55TR E08 bypass and Home Assistant control installation](docs/success-stories/hp55tr-e08-bypass.md), an [HP65A/PC1000 compatibility report](docs/success-stories/hp65a-pc1000.md), and a [PAC PRIMA START MONO 80 PS / PC1001 installation](docs/success-stories/pac-prima-start-mono-80-ps-pc1001-ed-fr.md). These reports include attribution, wiring notes, software versions, and known limitations when available. See the [contribution guide](docs/success-stories/README.md) to share your own installation.
 
 
 ## Features
