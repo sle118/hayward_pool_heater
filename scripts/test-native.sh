@@ -34,6 +34,8 @@ build_dir="${TMPDIR:-/tmp}/hayward-native-tests"
 cxx="${CXX:-g++}"
 failed=0
 
+"$cxx" --version
+
 frame_sources=(base_frame Schema protocol_core FrameClock FrameConditions1 FrameConditions1B
   FrameConditions2 FrameConditions2B FrameConditionsD FrameConf1 FrameConf2 FrameConf3
   FrameConf4 FrameConf5 FrameConf6 frame_registry)
@@ -51,7 +53,7 @@ for standard in c++17 c++20; do
   target_dir="$build_dir/$standard"
   mkdir -p "$target_dir"
   flags=(-std="$standard" -DHWP_NATIVE_TEST -D_GLIBCXX_ASSERTIONS
-    -Wall -Wextra -Werror -Wno-unused-parameter -Wno-unused-variable
+    -Wall -Wextra -Werror -Woverloaded-virtual -Wno-unused-parameter -Wno-unused-variable
     -Wno-unused-but-set-variable -Wno-sign-compare -ffunction-sections -fdata-sections
     -I"$repo_root/components/hwp" -I"$repo_root/components/hwp_simulator")
   frame_objects=()

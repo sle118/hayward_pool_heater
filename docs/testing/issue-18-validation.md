@@ -142,7 +142,7 @@ The combined local runner can be invoked using the isolated latest ESPHome envir
 PATH=/tmp/hwp-esphome-2026.10.2/bin:$PATH ESPHOME_BUILD_PATH=/build ./scripts/test-esphome.sh --local
 ```
 
-The PowerShell and Docker invocation paths were updated and reviewed but could not be executed in this devcontainer, which provides neither PowerShell nor Docker CLI. The POSIX local path and the shared Python ELF checker were executed. The first GitHub native CI run exposed an indirect `<cstdint>` include dependency in the native climate adapter; an explicit include makes that header self-contained across standard-library versions. No older ESPHome compatibility matrix was requested or claimed.
+The PowerShell and Docker invocation paths were updated and reviewed but could not be executed in this devcontainer, which provides neither PowerShell nor Docker CLI. The POSIX local path and the shared Python ELF checker were executed. The first GitHub native CI run exposed an indirect `<cstdint>` include dependency in the native climate adapter; an explicit include makes that header self-contained across standard-library versions. Ubuntu 26 CI also treats a hidden `Decoder::is_changed()` overload as an error; exposing the inherited overload resolves it, and native runs now enable `-Woverloaded-virtual` explicitly and print the compiler version. All 27 native source/test translation units additionally pass GCC 14 C++20 syntax checks with these warnings enabled. No older ESPHome compatibility matrix was requested or claimed.
 
 Final local logs: `/tmp/hwp-issue18-final-native.log` and `/tmp/hwp-issue18-final-esphome.log`. Build artifacts remain under `/build`; the captured pre-fix ELF remains separate under `/build/issue18-2026.10.2`.
 

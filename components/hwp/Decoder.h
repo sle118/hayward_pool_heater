@@ -61,6 +61,7 @@ namespace esphome {
       void set_started(bool value);
       void debug(const char* msg = "");
       bool is_complete() const;
+      using BaseFrame::is_changed;
       void is_changed(const BaseFrame& frame);
       uint32_t passes_count;
       bool is_finalized() const { return finalized; }
