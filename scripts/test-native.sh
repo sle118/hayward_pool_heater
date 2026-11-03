@@ -33,6 +33,29 @@ repo_root="$(cd -- "$script_dir/.." && pwd)"
 build_dir="${TMPDIR:-/tmp}/hayward-native-tests"
 cxx="${CXX:-g++}"
 failed=0
+mkdir -p "$build_dir"
+# Flatten tracked JSON fixtures outside the repository; the native test consumes
+# these exact bytes rather than maintaining another set of copied captures.
+python3 - "$repo_root" "$build_dir/frame-layout-packets.txt" <<'PY_FIXTURES'
+import json
+import pathlib
+import sys
+
+root = pathlib.Path(sys.argv[1])
+records = []
+for path in sorted((root / "tests/fixtures/packets").glob("*.json")):
+    fixture = json.loads(path.read_text())
+    records.extend((f"{path.stem}/{packet['id']}", packet) for packet in fixture["packets"])
+for path in sorted((root / "tests/fixtures/active_tx").glob("*.json")):
+    for transaction in json.loads(path.read_text())["transactions"]:
+        for direction in ("command", "echo"):
+            records.append((f"{path.stem}/{transaction['id']}/{direction}", transaction[direction]))
+with pathlib.Path(sys.argv[2]).open("w") as output:
+    for name, packet in records:
+        if packet["checksum_valid"]:
+            output.write(f"{name} {packet['source']} {packet['length']} " +
+                         " ".join(packet["bytes"]) + "\n")
+PY_FIXTURES
 
 "$cxx" --version
 
@@ -95,10 +118,16 @@ for standard in c++17 c++20; do
     run_test "$target_dir/registry-direct-$order"
   done
   for test in test_protocol_core test_frame_contracts test_decoder_pulses test_web_dashboard \
-      test_hwp_simulator test_frame_registry_types test_fan_traits; do
-    "$cxx" "${flags[@]}" "$repo_root/tests/native/hwp/$test.cpp" \
+      test_hwp_simulator test_frame_registry_types test_fan_traits test_frame_layout; do
+    test_flags=()
+    if [ "$test" = test_frame_layout ]; then test_flags=(-O2); fi
+    "$cxx" "${flags[@]}" "${test_flags[@]}" "$repo_root/tests/native/hwp/$test.cpp" \
       -Wl,--gc-sections "$target_dir/libhwp-normal.a" -o "$target_dir/$test"
-    run_test "$target_dir/$test"
+    if [ "$test" = test_frame_layout ]; then
+      run_test "$target_dir/$test" "$build_dir/frame-layout-packets.txt"
+    else
+      run_test "$target_dir/$test"
+    fi
   done
 done
 

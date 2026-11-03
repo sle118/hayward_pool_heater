@@ -1328,7 +1328,8 @@ static_assert(sizeof(small_integer_t) == 1, "small_integer_t size != 1");
 typedef struct {
     union {
         uint8_t raw[frame_data_length_short]; // Raw byte representation of the short frame
-        union {
+        // Wire fields occupy consecutive byte positions.
+        struct {
             uint8_t frame_type; // Common field: frame type for short frames
             uint8_t payload[frame_data_length_short - 2]; // Payload data of the short frame
             uint8_t checksum; // Checksum byte at data[8] for short frames
@@ -1387,7 +1388,8 @@ static_assert(sizeof(short_frame_t) == 9, "Invalid packet data size for short_fr
 typedef struct {
     union {
         uint8_t raw[frame_data_length]; // Raw byte representation of the long frame
-        union {
+        // Wire fields occupy consecutive byte positions.
+        struct {
             uint8_t frame_type; // Common field: frame type for long frames
             uint8_t payload[frame_data_length - 2]; // Payload data of the long frame
             uint8_t checksum; // Checksum byte at data[11] for long frames
@@ -1439,20 +1441,13 @@ typedef struct {
 
 static_assert(sizeof(long_frame_t) == frame_data_length, " long_frame_t length is wrong ");
 
-static_assert(offsetof(long_frame_t, checksum) != 1, "checksum is at position 1");
-static_assert(offsetof(long_frame_t, checksum) != 2, "checksum is at position 2");
-static_assert(offsetof(long_frame_t, checksum) != 3, "checksum is at position 3");
-static_assert(offsetof(long_frame_t, checksum) != 4, "checksum is at position 4");
-static_assert(offsetof(long_frame_t, checksum) != 5, "checksum is at position 5");
-static_assert(offsetof(long_frame_t, checksum) != 6, "checksum is at position 6");
-static_assert(offsetof(long_frame_t, checksum) != 7, "checksum is at position 7");
-static_assert(offsetof(long_frame_t, checksum) != 8, "checksum is at position 8");
-static_assert(offsetof(long_frame_t, checksum) != 9, "checksum is at position 9");
-static_assert(offsetof(long_frame_t, checksum) != 10, "checksum is at position 10");
-static_assert(offsetof(long_frame_t, checksum) != 11, "checksum is at position 11");
-static_assert(offsetof(long_frame_t, checksum) != 12, "checksum is at position 12");
-static_assert(offsetof(long_frame_t, checksum) != 13, "checksum is at position 13");
-static_assert(offsetof(long_frame_t, checksum) != 14, "checksum is at position 14");
+// Pin both envelope layouts to their raw-byte positions.
+static_assert(offsetof(short_frame_t, frame_type) == 0, "short frame type offset is wrong");
+static_assert(offsetof(short_frame_t, payload) == 1, "short payload offset is wrong");
+static_assert(offsetof(short_frame_t, checksum) == 8, "short checksum offset is wrong");
+static_assert(offsetof(long_frame_t, frame_type) == 0, "long frame type offset is wrong");
+static_assert(offsetof(long_frame_t, payload) == 1, "long payload offset is wrong");
+static_assert(offsetof(long_frame_t, checksum) == 11, "long checksum offset is wrong");
 
 // Define the overarching hp_packetdata_t structure
 typedef struct packet_data {

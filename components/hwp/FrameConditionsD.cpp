@@ -43,7 +43,9 @@ std::shared_ptr<BaseFrame> FrameConditionsD::create() {
 }
 const char* FrameConditionsD::type_string() const { return "COND_D    "; }
 bool FrameConditionsD::matches(BaseFrame& secialized, BaseFrame& base) {
-    return base.packet.get_type() == FRAME_ID_COND_D;
+    // Only the captured short layout is known; other DD lengths retain raw
+    // bytes through the generic fallback instead of using this payload layout.
+    return base.packet.get_type() == FRAME_ID_COND_D && base.size() == frame_data_length_short;
 }
 std::string FrameConditionsD::format(bool no_diff) const {
     if (!this->data_.has_value()) return "N/A";
@@ -67,9 +69,7 @@ std::string FrameConditionsD::format(const cond_d_t& val, const cond_d_t& ref) c
         << val.unknown_2.diff(ref.unknown_2, ", ")
         << val.unknown_3.diff(ref.unknown_3, ", ")
         << val.unknown_4.diff(ref.unknown_4, ", ")
-        << val.unknown_5.diff(ref.unknown_5, ", ") << val.unknown_6.diff(ref.unknown_6, ", ")
-        << val.unknown_7.diff(ref.unknown_7, ", ") << val.unknown_8.diff(ref.unknown_8, ", ")
-        << val.unknown_9.diff(ref.unknown_9, "]");
+        << val.unknown_5.diff(ref.unknown_5, ", ") << val.unknown_6.diff(ref.unknown_6, "]");
     return oss.str();
 }
 /**

@@ -79,6 +79,7 @@ climate:
 - For Home Assistant hardware testing from a moving branch, use `refresh: 0s` under `external_components` or pin to a commit SHA. Otherwise ESPHome can reuse its cached external component source even when the repo branch changed.
 - Latest verification uses ESPHome `2026.10.2`, native ESP-IDF builder / ESP-IDF `5.5.6`, and GCC `14.2.0`. All four fixtures configure/compile and 78 Python tests pass. The older global devcontainer installation remains `2026.4.5`; select the isolated latest environment for local verification.
 - Issue #18 is fixed in component revision `2026.11.03.1`: explicit once-only registration retains all twelve classes, typed IDs agree, and missing fan mode is guarded. C++17/C++20 native tests cover archive reachability, reversed links, production dispatch, and traits; compile runners check final ELF factories/matchers. See [the validation report](testing/issue-18-validation.md).
+- The issue #18 layout follow-up corrects generic envelope offsets and limits specialized DD decoding to the captured nine-byte layout in revision `2026.11.03.2`; exact reporter-specific `status_bits` evidence and capture-pipeline validation remain separate. See [the layout report](testing/frame-layout-validation.md).
 
 ## Last Verified
 
@@ -108,7 +109,7 @@ Choose the next slice from normal project priorities rather than tmp merge work.
 
 Good candidates:
 
-- validate issue #18 on a device: confirm revision `2026.11.03.1` and startup count 12 with bus startup disabled, then verify known packet specialization in supervised passive RX; see [the validation report](testing/issue-18-validation.md)
+- validate revision `2026.11.03.2` and startup count 12 with bus startup disabled, then check known packet specialization, raw nine-byte DD packets, and decoded fields during supervised passive RX; see [the layout report](testing/frame-layout-validation.md)
 - review `COND_1`/`COND_2` temperature encoding separately if hardware evidence shows values above the short-format range; the issue #11 fix intentionally changed only `CONFIG_1` setpoint encoding in this slice
 - mine the remaining non-fan 2024-10-31 condition/clock `test` windows only if they add decode coverage beyond current passive runtime contracts; `COND_D` remains research-only until at least one field meaning is named
 - add the next analysis CLI slice for grouped frame diffs/candidate fields now that firmware formatter output has native alignment/highlight contracts
@@ -124,7 +125,7 @@ QEMU and ESPHome `host:` remain later feasibility slices, not the default runner
 
 ## Active Risks
 
-- Issue #18 automated coverage and latest-builder ELF checks pass after the fix; device validation is still pending. The separate named-field/raw-byte discrepancy remains unverified; see [the validation report](testing/issue-18-validation.md).
+- Issue #18 automated coverage and latest-builder ELF checks pass after the fix; device validation is still pending. The follow-up layout correction in revision `2026.11.03.2` passes 24 native runs, 78 Python tests, all four ESPHome fixture builds, and all three HWP ELF checks. The exact reported `status_bits` discrepancy remains unverified; see [the layout report](testing/frame-layout-validation.md).
 - Active heater control remains safety-sensitive and needs manual procedures before new real-device claims.
 - ESPHome compile success does not prove electrical safety or live heater behavior.
 - The ESP-IDF 5 RMT RX/TX path now has initial supervised hardware validation for passive RX and CONFIG_5 defrost active TX. Broader active-control settings still need one-at-a-time supervised validation.

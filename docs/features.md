@@ -41,6 +41,7 @@ The tmp merge track is closed. The former hardware-test branch work is now inclu
 | TEST-080 | ESPHome host-platform feasibility | Blocked | Host compile/run path exists or blocker is documented | Current component is ESP32/RMT-bound |
 | TEST-090 | Manual hardware-in-the-loop procedures | Done | Passive and active-control validation procedures are documented | See `docs/testing/manual-hil.md`; not default CI |
 | TEST-091 | Frame registry regression coverage | Done | All twelve classes survive ordinary archive links and dispatch known fixtures in C++17/C++20; firmware ELFs retain factories/matchers | Includes reversed links, typed IDs, repeated initialization, unknown fallback, fan traits, and native CI; see `docs/testing/issue-18-validation.md` |
+| TEST-092 | Struct/raw-byte layout regression coverage | Done | Native tests compare twelve payload layouts, envelope unions, bitfields, round trips, and short-packet boundaries against tracked bytes | Recorded failing before the issue #18 layout correction; covers offsets/read-write guards, DD formatting, length matching, and fallback; see `docs/testing/frame-layout-validation.md` |
 
 ## Environment And Tooling
 
@@ -73,6 +74,7 @@ The tmp merge track is closed. The former hardware-test branch work is now inclu
 | CPP-110 | Final tmp closure | Done | Remaining tmp-only items are documented as merged, deferred, or rejected | `tmp/hwp` is archival reference only, not an active merge source |
 | CPP-120 | Hardware startup diagnostics | Done | HWP boots with bus startup enabled, and startup ordering avoids null data-model access | `start_bus_on_setup` remains available as a diagnostic config knob |
 | CPP-130 | Deterministic frame registration | Done | Built-in classes initialize once before traits or bus setup, with consistent IDs and an empty fan-mode guard | Issue #18; revision `2026.11.03.1`; latest stable fixture matrix passes, device confirmation pending |
+| CPP-140 | Packet envelope and short DD layout correction | Done | Named envelope fields agree with raw bytes; short DD excludes checksum/tail and preserves nine-byte serialization | Issue #18 investigation follow-up; revision `2026.11.03.2`; 24 native runs, 78 Python tests, four fixture builds, and three HWP ELF checks pass; see `docs/testing/frame-layout-validation.md` |
 
 ## Protocol And Safety
 

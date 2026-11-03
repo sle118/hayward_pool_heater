@@ -72,6 +72,8 @@ Status values:
 | TST-044 | Firmware formatter contracts | Native C++ unit | Done | Hardware log formatting keeps stable packet alignment and highlights changed decoded values | Covers `BaseFrame::header_format()` long/short shape plus representative CONFIG, COND, and CLOCK formatters |
 | TST-045 | Frame registry startup and dispatch | Native C++ / Integration | Done | Twelve classes survive archive/direct links in both orders, typed IDs and dispatch agree, and empty traits are safe in C++17/C++20 | Red failures recorded before the fix; see `docs/testing/issue-18-validation.md` |
 | TST-046 | Final firmware registrar retention | ESPHome ELF / CI | Done | POSIX and PowerShell runners require all twelve linked factories/matchers for HWP fixtures | Shared checker rejects captured pre-fix ELF and skips simulator-only fixtures; PowerShell/Docker execution unavailable in the devcontainer |
+| TST-047 | Struct and union wire layouts | Native C++ unit | Done | Tracked fixtures and synthetic bytes expose member offsets, bitfields, round trips, and short-payload boundaries | Issue #18 follow-up covers corrected envelope offsets, short DD boundaries/formatting, and long-DD generic fallback; see `docs/testing/frame-layout-validation.md` |
+| TST-048 | Capture pipeline fidelity | Native / Integration | Planned | A known repeated/change sequence is accounted for through receive, logging, and dashboard recording | Check log-level suppression, dashboard repeat collapse, and changed-state timing separately from layout fixes; see `docs/testing/frame-layout-validation.md` |
 
 ## Golden Packet And Hardware Validation
 

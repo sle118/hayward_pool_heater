@@ -100,6 +100,8 @@ Frame registration coverage additionally uses ordinary static archives and direc
 
 The compile runners inspect the final HWP firmware ELF for all twelve factories and matchers using `scripts/check-frame-registry.py` in the ESPHome Python environment (which provides pyelftools). Missing or unreadable ELFs fail the check; simulator-only fixtures are skipped. Static initialization-array entries are not required after explicit runtime registration.
 
+Layout regression tests consume tracked JSON fixtures through a temporary runner export, compare named fields with independent raw-byte positions, and exercise optimized union reads/writes, payload boundaries, snapshots, and round trips. The coverage reproduced two layout defects before the production correction in revision `2026.11.03.2`; see [the layout report](frame-layout-validation.md).
+
 ### 6. Golden Packet Tests
 
 Golden tests should use captured packet examples and assert stable protocol behavior.

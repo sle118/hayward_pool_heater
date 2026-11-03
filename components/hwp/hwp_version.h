@@ -38,7 +38,7 @@
 namespace esphome {
 namespace hwp {
 
-static constexpr const char* HWP_COMPONENT_VERSION = "2026.11.03.1";
+static constexpr const char* HWP_COMPONENT_VERSION = "2026.11.03.2";
 
 } // namespace hwp
 } // namespace esphome

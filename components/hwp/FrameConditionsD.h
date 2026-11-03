@@ -37,6 +37,8 @@
 #include "base_frame.h"
 namespace esphome {
 namespace hwp {
+// Captured nine-byte DD packets have seven payload
+// bytes. The checksum and unused packet backing bytes are not decoded fields.
 typedef struct cond_d {
     uint8_t id;                                      ///< ID byte
     bits_details_t unknown_1;                        // Unknown field
@@ -45,9 +47,6 @@ typedef struct cond_d {
     bits_details_t unknown_4;                        // Unknown field
     bits_details_t unknown_5;                        // Unknown field
     bits_details_t unknown_6;                        // Unknown field
-    bits_details_t unknown_7;                        // Unknown field
-    bits_details_t unknown_8;                        // Unknown field
-    bits_details_t unknown_9;                        // Unknown field
     
     bool operator==(const optional<struct cond_d>& other) const {
         return other.has_value() && *this == *other;
@@ -55,9 +54,7 @@ typedef struct cond_d {
     bool operator==(const struct cond_d& other) const {
         return id == other.id && unknown_1 == other.unknown_1 && unknown_2 == other.unknown_2 &&
                unknown_3 == other.unknown_3 && unknown_4 == other.unknown_4 &&
-               unknown_5 == other.unknown_5 && unknown_6 == other.unknown_6 &&
-               unknown_7 == other.unknown_7 && unknown_8 == other.unknown_8 &&
-               unknown_9 == other.unknown_9;
+               unknown_5 == other.unknown_5 && unknown_6 == other.unknown_6;
     }
 
     bool operator!=(const struct cond_d& other) const { return !(*this == other); }
@@ -65,7 +62,7 @@ typedef struct cond_d {
         return !(*this == other);
     }
 } __attribute__((packed)) cond_d_t;
-static_assert(sizeof(cond_d_t) == frame_data_length - 2, "frame structure has wrong size");
+static_assert(sizeof(cond_d_t) == frame_data_length_short - 2, "frame structure has wrong size");
 
 class FrameConditionsD : public BaseFrame {
   public:
