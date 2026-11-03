@@ -1,4 +1,4 @@
-name: ESPHome Compile Tests
+name: HWP Tests
 
 on:
   pull_request:
@@ -7,10 +7,32 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  native:
-    name: Native protocol and registration tests
+  python:
+    name: Python schema, fixture, and analysis tests
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: ghcr.io/esphome/esphome:latest
+    env:
+      ESPHOME_BUILD_PATH: /build
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Print tool versions
+        run: |
+          python --version
+          esphome version
+      - name: Run Python tests
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
+
+  native:
+    name: Native C++ protocol and frame regression tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -20,8 +42,9 @@ jobs:
         run: bash scripts/test-native.sh
 
   esphome:
-    name: ESPHome fixtures
+    name: ESPHome fixtures and final ELF checks
     runs-on: ubuntu-latest
+    timeout-minutes: 60
 
     steps:
       - name: Check out repository

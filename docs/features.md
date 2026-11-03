@@ -10,7 +10,7 @@ The tmp merge track is closed. The former hardware-test branch work is now inclu
 |----|---------|--------|------------|-------|
 | TEST-010 | ESPHome compile fixtures | Done | Normal and pulse-debug ESP-IDF YAML fixtures validate and compile | See `tests/components/hwp/` |
 | TEST-020 | Docker/devcontainer/CI runners | Done | POSIX, PowerShell, and GitHub Actions paths compile fixtures without tracked generated output | Docker remains CI default |
-| TEST-030 | Python schema validation | Done | `climate.py` schema behavior covered by stdlib unittest | Runs in `./scripts/test-esphome.sh --local` |
+| TEST-030 | Python schema validation | Done | `climate.py` schema behavior covered by stdlib unittest | Runs locally and in the Python GitHub Actions job |
 | TEST-040 | Native C++ protocol harness | Done | Pure C++ tests run without ESP32 hardware, ESPHome runtime, FreeRTOS, or RMT | Covers inversion, checksums, and defrost/flow/restrict enum strings |
 | TEST-050 | Protocol seam extraction | Done | Protocol helpers can be included by native tests without ESP32-only headers | Fan mode, enum strings, checksums, and inversion are covered in `protocol_core` |
 | TEST-060 | Golden packet fixtures | Done | Curated `tmp/hwp` base/demo packets have a documented fixture format and checksum validation | Stored under `tests/fixtures/packets/`; frame decode/generate assertions continue under TST-034/TST-035/TST-052 |
@@ -50,7 +50,7 @@ The tmp merge track is closed. The former hardware-test branch work is now inclu
 | ENV-010 | Devcontainer | Done | VS Code devcontainer layers declared native/QEMU-adjacent tools on `ghcr.io/esphome/esphome:latest` with `/config`, `/build`, `/cache`, and PlatformIO volumes | Main development environment |
 | ENV-020 | Generated file policy | Done | ESPHome, PlatformIO, cache, firmware, local YAML, and secrets paths are gitignored | Verify with `git status --short` after compiles |
 | ENV-030 | User examples | Done | User-facing compile examples exist under `examples/` | Separate from test fixtures |
-| ENV-040 | CI compile path | Done | GitHub Actions runs fixture compile through official ESPHome image | Python schema tests are local-only for now |
+| ENV-040 | CI compile path | Done | GitHub Actions runs fixture compile through official ESPHome image | Python schema/fixture/analysis, native C++ regressions, and Docker firmware/ELF tests run as separate CI jobs |
 | ENV-050 | Native build tools | Done | Devcontainer declares `build-essential`, `cmake`, `ninja-build`, `pkg-config`, `qemu-system-misc`, and `qemu-utils` | Prevents local native/QEMU feasibility work from depending on incidental image contents |
 | ENV-060 | Reference tree hygiene | Done | Copied research trees stay ignored and documented as reference-only | `tmp/` is ignored; see `docs/tmp-hwp-salvage.md` |
 | ENV-070 | Tk field-tool support | Done | Devcontainer declares Tk runtime support for the GUI annotator | Automated tests remain display-free; rebuild the devcontainer before first GUI use |

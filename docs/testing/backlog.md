@@ -33,7 +33,7 @@ Status values:
 |----|------|-----------|--------|------------|-------|
 | TST-010 | PowerShell runner | Tooling | Done | `scripts/test-esphome.ps1` runs validation and compile via Docker | Verified locally |
 | TST-011 | POSIX runner | Tooling | Done | `scripts/test-esphome.sh` runs equivalent checks | Syntax checked locally; used by CI |
-| TST-012 | GitHub Actions | CI | Done | CI validates and compiles ESPHome fixtures | Added workflow using official ESPHome Docker image |
+| TST-012 | GitHub Actions | CI | Done | CI runs Python, native C++, and all four ESPHome fixture builds with final HWP ELF checks | Three independent jobs; official ESPHome image for Python and firmware checks |
 | TST-013 | Cache policy | CI | Done | CI caches only rebuildable PlatformIO/ESPHome caches | Uses temporary runner directories; no secrets or real configs |
 
 ## Python Config Validation

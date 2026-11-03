@@ -46,16 +46,13 @@ The scripts should support Docker as the default stable path and optionally a lo
 
 ### 3. CI
 
-Use `ghcr.io/esphome/esphome:latest` for CI so the test surface matches the devcontainer and local Docker workflow.
+The `HWP Tests` workflow in `.github/workflows/esphome-tests.yml` runs on pull requests, pushes to `main`, and manual dispatch. It reports three independent jobs:
 
-Initial CI should stay small:
+- Python schema, packet fixture, and analysis tests use `python -m unittest discover -s tests -p 'test_*.py' -v` inside `ghcr.io/esphome/esphome:latest`. Tests are headless and do not connect to devices.
+- Native C++ protocol and frame regression tests use `scripts/test-native.sh` on the Ubuntu runner, including C++17/C++20 and both archive/direct link orders.
+- ESPHome fixture builds use the official Docker image through `scripts/test-esphome.sh --bind-cache`, covering all four fixtures and checking the three HWP final ELFs for retained factories/matchers.
 
-- Validate and compile ESP32 ESP-IDF fixture.
-- Validate and compile pulse-debug fixture.
-- Cache only rebuildable PlatformIO and ESPHome cache data.
-- Never cache `.esphome-config/` or secrets.
-
-Later CI can pin a known-good ESPHome image in addition to `latest` if upstream breakage becomes noisy.
+Each job has a timeout and the workflow uses read-only repository permissions. No test job flashes devices or publishes firmware. Generated firmware and cache paths remain outside the repository; real device configs and secrets are not test inputs.
 
 ### 4. Python Config Validation Tests
 
