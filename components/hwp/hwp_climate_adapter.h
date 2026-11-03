@@ -34,6 +34,7 @@
 
 #ifdef HWP_NATIVE_TEST
 
+#include <cstdint>
 #include <initializer_list>
 #include <optional>
 #include <set>

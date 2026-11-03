@@ -142,7 +142,7 @@ The combined local runner can be invoked using the isolated latest ESPHome envir
 PATH=/tmp/hwp-esphome-2026.10.2/bin:$PATH ESPHOME_BUILD_PATH=/build ./scripts/test-esphome.sh --local
 ```
 
-The PowerShell and Docker invocation paths were updated and reviewed but could not be executed in this devcontainer, which provides neither PowerShell nor Docker CLI. The POSIX local path and the shared Python ELF checker were executed. No older ESPHome compatibility matrix was requested or claimed.
+The PowerShell and Docker invocation paths were updated and reviewed but could not be executed in this devcontainer, which provides neither PowerShell nor Docker CLI. The POSIX local path and the shared Python ELF checker were executed. The first GitHub native CI run exposed an indirect `<cstdint>` include dependency in the native climate adapter; an explicit include makes that header self-contained across standard-library versions. No older ESPHome compatibility matrix was requested or claimed.
 
 Final local logs: `/tmp/hwp-issue18-final-native.log` and `/tmp/hwp-issue18-final-esphome.log`. Build artifacts remain under `/build`; the captured pre-fix ELF remains separate under `/build/issue18-2026.10.2`.
 
