@@ -138,6 +138,7 @@ optional<std::shared_ptr<BaseFrame>> FrameConf2::control(const HWPCall& call) {
     return optional<std::shared_ptr<FrameConf2>>{std::make_shared<FrameConf2>(fan_mode_frame)};
 }
 void FrameConf2::traits(climate::ClimateTraits& traits, heat_pump_data_t& hp_data) {
+    if (!hp_data.fan_mode.has_value()) return;
     hp_data.fan_mode->set_supported_fan_modes(traits);
 }
 /**

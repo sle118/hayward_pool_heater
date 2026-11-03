@@ -44,6 +44,7 @@
 #include <memory>
 #include <stdint.h>
 #include <string>
+#include <limits>
 #include <vector>
 
 namespace esphome {
@@ -89,11 +90,11 @@ namespace hwp {
     void finalize() { this->packet.from_type(*this->data_); }                                      \
     void parse(heat_pump_data_t& hp_data) override;
 
-// Define the macro to accept a fully qualified class name.
+// Constant initialization only; initialize_registry() assigns the runtime ID.
 #define CLASS_ID_DECLARATION(FullClassName)                                                        \
-    size_t FullClassName::class_type_id =                                                          \
-        BaseFrame::register_frame_class(&FullClassName::create, &FullClassName::matches);
+    size_t FullClassName::class_type_id = BaseFrame::INVALID_FRAME_TYPE_ID;
 
+// Legacy frame source marker; registration is now explicit.
 #define REGISTER_FRAME_ID_DEFAULT(DerivedFrameClass)
 
 // Enum declarations.
@@ -126,6 +127,10 @@ static constexpr uint32_t frame_heading_total_duration_ms =
  */
 class BaseFrame {
   public:
+    static constexpr size_t INVALID_FRAME_TYPE_ID = std::numeric_limits<size_t>::max();
+
+    /// Register built-in classes once, before trait discovery or bus startup.
+    static void initialize_registry();
     /*
      * Frame registry definitions.
      */
@@ -137,9 +142,7 @@ class BaseFrame {
          * @brief Create specialized frame instance
          *
          * The factory method, which is used to create an instance of the specialized frame class.
-         * Each frame class is responsible for calling register_frame_class to register itself. This
-         * is made easy with the use of macro CLASS_ID_DECLARATION in the cpp file of the spcialized
-         * frame class.
+         * Built-in factories are made reachable by initialize_registry().
          */
         FrameFactoryMethod factory;
         /*
@@ -164,7 +167,8 @@ class BaseFrame {
      * structure contains a factory method, a matches method, and an instance of the
      * specialized frame class.
      *
-     * Note: that the for now the registry is a static variable, which means that if there
+     * Built-in classes are initialized before this method returns.
+     * The registry is shared, which means that if there
      * are multiple buses connected to the heat pump, they will all share the same registry.
      * If you require monitoring multiple buses, this will need to be changed.
      *
@@ -198,7 +202,8 @@ class BaseFrame {
      * @brief Register a specialized frame class.
      *
      * This method is used to register a specialized frame class with the registry.
-     * Each frame class is responsible for calling this method to register itself.
+     * Built-in classes call this from initialize_registry(). Generic fallback
+     * entries also use it after the built-in registry has been initialized.
      *
      * @param factory The factory method for creating a specialized frame instance.
      * @param match_method The matches method for the specialized frame.
@@ -836,12 +841,10 @@ class BaseFrame {
     optional<hp_packetdata_t> prev_;
 
     /**
-     * @brief The frame registry of all specialized frames.
-     * Each specialized frame class is responsible for registering itself. This
-     * is simplified with macro `CLASS_ID_DECLARATION`.
-     *
+     * @brief Lazily constructed registry storage, separate from class initialization.
      */
-    static std::vector<frame_registry_t> registry_; ///< The frame registry.
+    // Storage access must not initialize classes: registration itself uses it.
+    static std::vector<frame_registry_t>& registry_storage_();
 
     /**
      * @brief This function is used to transfer the frame data to the previous frame data

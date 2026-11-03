@@ -76,7 +76,7 @@ logger = logging.getLogger(__name__)
 
 
 CODEOWNERS = ["@sle118"]
-COMPONENT_VERSION = "2026.05.15.8"
+COMPONENT_VERSION = "2026.11.03.1"
 
 AUTO_LOAD = [
     "climate",

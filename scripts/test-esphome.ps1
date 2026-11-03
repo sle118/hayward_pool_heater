@@ -45,6 +45,9 @@ $WorkDir = "/workspaces/hayward_pool_heater"
 $TempRoot = Join-Path ([System.IO.Path]::GetTempPath()) "hayward-esphome-tests"
 $ConfigDir = Join-Path $TempRoot "config"
 $BuildDir = Join-Path $TempRoot "build"
+if ($Local -and $env:ESPHOME_BUILD_PATH) {
+    $BuildDir = $env:ESPHOME_BUILD_PATH
+}
 $PlatformioDir = Join-Path $TempRoot "platformio"
 $CacheDir = Join-Path $TempRoot "cache"
 $RootCacheDir = Join-Path $TempRoot "root-cache"
@@ -56,18 +59,23 @@ function Get-GitStatus {
 }
 
 function Invoke-ESPHome {
-    param([Parameter(ValueFromRemainingArguments = $true)] [string[]] $ESPHomeArgs)
+    param(
+        [Parameter(ValueFromRemainingArguments = $true)] [string[]] $ESPHomeArgs,
+        [switch] $Python
+    )
+
+    $tool = if ($Python) { "python" } else { "esphome" }
 
     if ($Local) {
         $previousBuildPath = $env:ESPHOME_BUILD_PATH
         try {
             $env:ESPHOME_BUILD_PATH = $BuildDir
-            & esphome @ESPHomeArgs
+            & $tool @ESPHomeArgs
         } finally {
             $env:ESPHOME_BUILD_PATH = $previousBuildPath
         }
         if ($LASTEXITCODE -ne 0) {
-            throw "esphome $($ESPHomeArgs -join ' ') failed with exit code $LASTEXITCODE"
+            throw "$tool $($ESPHomeArgs -join ' ') failed with exit code $LASTEXITCODE"
         }
         return
     }
@@ -89,7 +97,7 @@ function Invoke-ESPHome {
     }
 
     $dockerArgs = @(
-        "run", "--rm",
+        "run", "--rm", "--entrypoint", $tool,
         "-v", "${RepoRoot}:${WorkDir}",
         "-v", "${ConfigDir}:/config"
     ) + $cacheMounts + @(
@@ -117,6 +125,7 @@ foreach ($fixture in $Fixtures) {
     Write-Host "Compiling $fixture"
     Invoke-ESPHome clean $fixture
     Invoke-ESPHome compile $fixture
+    Invoke-ESPHome -Python scripts/check-frame-registry.py --fixture $fixture
 }
 
 $statusAfter = Get-GitStatus

@@ -104,13 +104,17 @@ class ClimateTraits {
   public:
     void add_supported_mode(ClimateMode mode) { supported_modes_.insert(mode); }
     void set_supported_modes(const ClimateModeMask& modes) { supported_modes_ = modes; }
-    void set_supported_fan_modes(std::initializer_list<ClimateFanMode>) {}
+    void set_supported_fan_modes(std::initializer_list<ClimateFanMode> modes) {
+        supported_fan_modes_ = modes;
+    }
+    const std::set<ClimateFanMode>& get_supported_fan_modes() const { return supported_fan_modes_; }
     void set_visual_min_temperature(float value) { visual_min_temperature_ = value; }
     void set_visual_max_temperature(float value) { visual_max_temperature_ = value; }
     void set_visual_temperature_step(float value) { visual_temperature_step_ = value; }
 
   private:
     ClimateModeMask supported_modes_;
+    std::set<ClimateFanMode> supported_fan_modes_;
     float visual_min_temperature_{0.0f};
     float visual_max_temperature_{0.0f};
     float visual_temperature_step_{0.0f};

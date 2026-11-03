@@ -26,114 +26,82 @@
 # SOFTWARE.
 
 set -euo pipefail
+ulimit -c 0
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd -- "$script_dir/.." && pwd)"
 build_dir="${TMPDIR:-/tmp}/hayward-native-tests"
-protocol_binary="$build_dir/test_protocol_core"
-frame_binary="$build_dir/test_frame_contracts"
-decoder_binary="$build_dir/test_decoder_pulses"
-web_dashboard_binary="$build_dir/test_web_dashboard"
-hwp_simulator_binary="$build_dir/test_hwp_simulator"
+cxx="${CXX:-g++}"
+failed=0
 
-mkdir -p "$build_dir"
+frame_sources=(base_frame Schema protocol_core FrameClock FrameConditions1 FrameConditions1B
+  FrameConditions2 FrameConditions2B FrameConditionsD FrameConf1 FrameConf2 FrameConf3
+  FrameConf4 FrameConf5 FrameConf6 frame_registry)
 
-/usr/bin/g++ \
-  -std=c++17 \
-  -Wall \
-  -Wextra \
-  -Werror \
-  -I"$repo_root/components/hwp" \
-  "$repo_root/tests/native/hwp/test_protocol_core.cpp" \
-  "$repo_root/components/hwp/protocol_core.cpp" \
-  -o "$protocol_binary"
+run_test() {
+  if "$@"; then
+    echo "PASS: $*"
+  else
+    echo "FAIL: $*" >&2
+    failed=1
+  fi
+}
 
-"$protocol_binary"
+for standard in c++17 c++20; do
+  target_dir="$build_dir/$standard"
+  mkdir -p "$target_dir"
+  flags=(-std="$standard" -DHWP_NATIVE_TEST -D_GLIBCXX_ASSERTIONS
+    -Wall -Wextra -Werror -Wno-unused-parameter -Wno-unused-variable
+    -Wno-unused-but-set-variable -Wno-sign-compare -ffunction-sections -fdata-sections
+    -I"$repo_root/components/hwp" -I"$repo_root/components/hwp_simulator")
+  frame_objects=()
+  objects=()
+  for source in "${frame_sources[@]}" Decoder hwp_web_dashboard hwp_simulator_engine; do
+    source_dir="$repo_root/components/hwp"
+    if [ "$source" = hwp_simulator_engine ]; then
+      source_dir="$repo_root/components/hwp_simulator"
+    fi
+    object="$target_dir/$source.o"
+    "$cxx" "${flags[@]}" -c "$source_dir/$source.cpp" -o "$object"
+    objects+=("$object")
+    for frame_source in "${frame_sources[@]}"; do
+      if [ "$source" = "$frame_source" ]; then frame_objects+=("$object"); fi
+    done
+  done
+  reversed=()
+  for ((i=${#objects[@]}-1; i>=0; i--)); do reversed+=("${objects[i]}"); done
+  for order in normal reversed; do
+    library="$target_dir/libhwp-$order.a"
+    rm -f "$library"
+    if [ "$order" = normal ]; then
+      ar rcs "$library" "${objects[@]}"
+    else
+      ar rcs "$library" "${reversed[@]}"
+    fi
+    object="$target_dir/test_frame_registry.o"
+    "$cxx" "${flags[@]}" -c "$repo_root/tests/native/hwp/test_frame_registry.cpp" -o "$object"
+    "$cxx" -Wl,--gc-sections "$object" "$library" -o "$target_dir/registry-archive-$order"
+    run_test "$target_dir/registry-archive-$order"
+  done
+  reversed_frames=()
+  for ((i=${#frame_objects[@]}-1; i>=0; i--)); do reversed_frames+=("${frame_objects[i]}"); done
+  for order in normal reversed; do
+    direct_objects=("${frame_objects[@]}")
+    if [ "$order" = reversed ]; then direct_objects=("${reversed_frames[@]}"); fi
+    "$cxx" -Wl,--gc-sections "$target_dir/test_frame_registry.o" "${direct_objects[@]}" \
+      -o "$target_dir/registry-direct-$order"
+    run_test "$target_dir/registry-direct-$order"
+  done
+  for test in test_protocol_core test_frame_contracts test_decoder_pulses test_web_dashboard \
+      test_hwp_simulator test_frame_registry_types test_fan_traits; do
+    "$cxx" "${flags[@]}" "$repo_root/tests/native/hwp/$test.cpp" \
+      -Wl,--gc-sections "$target_dir/libhwp-normal.a" -o "$target_dir/$test"
+    run_test "$target_dir/$test"
+  done
+done
 
-/usr/bin/g++ \
-  -std=c++17 \
-  -DHWP_NATIVE_TEST \
-  -Wall \
-  -Wextra \
-  -Werror \
-  -Wno-unused-parameter \
-  -Wno-unused-variable \
-  -Wno-unused-but-set-variable \
-  -Wno-sign-compare \
-  -I"$repo_root/components/hwp" \
-  "$repo_root/tests/native/hwp/test_frame_contracts.cpp" \
-  "$repo_root/components/hwp/protocol_core.cpp" \
-  "$repo_root/components/hwp/Schema.cpp" \
-  "$repo_root/components/hwp/base_frame.cpp" \
-  "$repo_root/components/hwp/FrameClock.cpp" \
-  "$repo_root/components/hwp/FrameConditions1.cpp" \
-  "$repo_root/components/hwp/FrameConditions1B.cpp" \
-  "$repo_root/components/hwp/FrameConditions2.cpp" \
-  "$repo_root/components/hwp/FrameConditions2B.cpp" \
-  "$repo_root/components/hwp/FrameConditionsD.cpp" \
-  "$repo_root/components/hwp/FrameConf1.cpp" \
-  "$repo_root/components/hwp/FrameConf2.cpp" \
-  "$repo_root/components/hwp/FrameConf3.cpp" \
-  "$repo_root/components/hwp/FrameConf4.cpp" \
-  "$repo_root/components/hwp/FrameConf5.cpp" \
-  "$repo_root/components/hwp/FrameConf6.cpp" \
-  -o "$frame_binary"
-
-"$frame_binary"
-
-/usr/bin/g++ \
-  -std=c++17 \
-  -DHWP_NATIVE_TEST \
-  -Wall \
-  -Wextra \
-  -Werror \
-  -Wno-unused-parameter \
-  -Wno-unused-variable \
-  -Wno-unused-but-set-variable \
-  -Wno-sign-compare \
-  -I"$repo_root/components/hwp" \
-  "$repo_root/tests/native/hwp/test_decoder_pulses.cpp" \
-  "$repo_root/components/hwp/protocol_core.cpp" \
-  "$repo_root/components/hwp/Schema.cpp" \
-  "$repo_root/components/hwp/base_frame.cpp" \
-  "$repo_root/components/hwp/Decoder.cpp" \
-  -o "$decoder_binary"
-
-"$decoder_binary"
-
-/usr/bin/g++ \
-  -std=c++17 \
-  -DHWP_NATIVE_TEST \
-  -Wall \
-  -Wextra \
-  -Werror \
-  -Wno-unused-parameter \
-  -Wno-unused-variable \
-  -Wno-unused-but-set-variable \
-  -Wno-sign-compare \
-  -I"$repo_root/components/hwp" \
-  "$repo_root/tests/native/hwp/test_web_dashboard.cpp" \
-  "$repo_root/components/hwp/protocol_core.cpp" \
-  "$repo_root/components/hwp/Schema.cpp" \
-  "$repo_root/components/hwp/base_frame.cpp" \
-  "$repo_root/components/hwp/hwp_web_dashboard.cpp" \
-  -o "$web_dashboard_binary"
-
-"$web_dashboard_binary"
-
-/usr/bin/g++ \
-  -std=c++17 \
-  -DHWP_NATIVE_TEST \
-  -Wall \
-  -Wextra \
-  -Werror \
-  -Wno-unused-parameter \
-  -I"$repo_root/components/hwp" \
-  -I"$repo_root/components/hwp_simulator" \
-  "$repo_root/tests/native/hwp/test_hwp_simulator.cpp" \
-  "$repo_root/components/hwp_simulator/hwp_simulator_engine.cpp" \
-  -o "$hwp_simulator_binary"
-
-"$hwp_simulator_binary"
-
-echo "Native tests passed."
+if [ "$failed" -ne 0 ]; then
+  echo "Native tests failed." >&2
+  exit 1
+fi
+echo "Native tests passed (C++17/C++20, archive/direct, normal/reversed order)."

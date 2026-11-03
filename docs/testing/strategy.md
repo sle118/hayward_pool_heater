@@ -96,6 +96,10 @@ Good candidates:
 
 Avoid deep native tests for `PoolHeater` and `Bus` until hardware/runtime dependencies are better isolated.
 
+Frame registration coverage additionally uses ordinary static archives and direct links in normal/reversed order under C++17 and C++20, with section GC and optional assertions enabled. The reachability executable references only `BaseFrame`; typed lookup is tested separately. This prevents the test itself from retaining missing frame classes.
+
+The compile runners inspect the final HWP firmware ELF for all twelve factories and matchers using `scripts/check-frame-registry.py` in the ESPHome Python environment (which provides pyelftools). Missing or unreadable ELFs fail the check; simulator-only fixtures are skipped. Static initialization-array entries are not required after explicit runtime registration.
+
 ### 6. Golden Packet Tests
 
 Golden tests should use captured packet examples and assert stable protocol behavior.

@@ -8,6 +8,17 @@ on:
   workflow_dispatch:
 
 jobs:
+  native:
+    name: Native protocol and registration tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Run C++17 and C++20 tests
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: bash scripts/test-native.sh
+
   esphome:
     name: ESPHome fixtures
     runs-on: ubuntu-latest

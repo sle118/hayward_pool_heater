@@ -70,6 +70,8 @@ Status values:
 | TST-042 | ESPHome host feasibility | Host integration | Blocked | Host-platform blockers are documented or host compile fixture exists | Current component is ESP32/RMT-bound |
 | TST-043 | ESP-IDF 5 RMT compile coverage | ESPHome config/compile | Done | Normal and pulse-debug fixtures compile using ESP-IDF 5 RMT RX/TX APIs | Confirmed `framework-espidf @ 3.50504.0 (5.5.4)` in devcontainer compile logs; passive RX and CONFIG_5 defrost active TX have initial supervised hardware validation |
 | TST-044 | Firmware formatter contracts | Native C++ unit | Done | Hardware log formatting keeps stable packet alignment and highlights changed decoded values | Covers `BaseFrame::header_format()` long/short shape plus representative CONFIG, COND, and CLOCK formatters |
+| TST-045 | Frame registry startup and dispatch | Native C++ / Integration | Done | Twelve classes survive archive/direct links in both orders, typed IDs and dispatch agree, and empty traits are safe in C++17/C++20 | Red failures recorded before the fix; see `docs/testing/issue-18-validation.md` |
+| TST-046 | Final firmware registrar retention | ESPHome ELF / CI | Done | POSIX and PowerShell runners require all twelve linked factories/matchers for HWP fixtures | Shared checker rejects captured pre-fix ELF and skips simulator-only fixtures; PowerShell/Docker execution unavailable in the devcontainer |
 
 ## Golden Packet And Hardware Validation
 

@@ -35,8 +35,6 @@
 namespace esphome {
 namespace hwp {
 const char* TAG_PACKET = "hwp.pk";
-// Static member definition.
-std::vector<BaseFrame::frame_registry_t> BaseFrame::registry_;
 
 // Constructors.
 BaseFrame::BaseFrame()
@@ -75,7 +73,15 @@ BaseFrame& BaseFrame::operator=(const BaseFrame& other) {
 }
 
 // Static methods.
-std::vector<BaseFrame::frame_registry_t>& BaseFrame::get_registry() { return registry_; }
+std::vector<BaseFrame::frame_registry_t>& BaseFrame::registry_storage_() {
+    static std::vector<frame_registry_t> registry;
+    return registry;
+}
+
+std::vector<BaseFrame::frame_registry_t>& BaseFrame::get_registry() {
+    initialize_registry();
+    return registry_storage_();
+}
 
 std::shared_ptr<BaseFrame> BaseFrame::base_create() { return std::make_shared<BaseFrame>(); }
 
@@ -85,9 +91,11 @@ bool BaseFrame::base_matches(BaseFrame& specialized, BaseFrame& base) {
 
 size_t BaseFrame::register_frame_class(
     FrameFactoryMethod factory, FrameMatchesMethod match_method) {
-    auto& registry = BaseFrame::get_registry();
+    auto& registry = registry_storage_();
     size_t index = registry.size();
-    registry.push_back({factory, match_method, factory()});
+    auto instance = factory();
+    instance->type_id_ = index;
+    registry.push_back({factory, match_method, instance});
     return index;
 }
 optional<std::shared_ptr<BaseFrame>> BaseFrame::control(const HWPCall& call) { return nullopt; }

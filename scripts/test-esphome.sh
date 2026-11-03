@@ -78,6 +78,9 @@ work_dir="/workspaces/hayward_pool_heater"
 temp_root="${TMPDIR:-/tmp}/hayward-esphome-tests"
 config_dir="$temp_root/config"
 build_dir="$temp_root/build"
+if [ "$mode" = "local" ]; then
+  build_dir="${ESPHOME_BUILD_PATH:-$build_dir}"
+fi
 platformio_dir="$temp_root/platformio"
 cache_dir="$temp_root/cache"
 root_cache_dir="$temp_root/root-cache"
@@ -88,9 +91,11 @@ git_status() {
   git -C "$repo_root" status --short
 }
 
-run_esphome() {
+run_build_tool() {
+  local tool="$1"
+  shift
   if [ "$mode" = "local" ]; then
-    ESPHOME_BUILD_PATH="$build_dir" esphome "$@"
+    ESPHOME_BUILD_PATH="$build_dir" "$tool" "$@"
     return
   fi
 
@@ -111,7 +116,7 @@ run_esphome() {
     )
   fi
 
-  docker run --rm \
+  docker run --rm --entrypoint "$tool" \
     -v "$repo_root:$work_dir" \
     -v "$config_dir:/config" \
     "${cache_mounts[@]}" \
@@ -119,6 +124,10 @@ run_esphome() {
     -w "$work_dir" \
     "$image" \
     "$@"
+}
+
+run_esphome() {
+  run_build_tool esphome "$@"
 }
 
 status_before="$(git_status)"
@@ -142,6 +151,7 @@ for fixture in "${fixtures[@]}"; do
   echo "Compiling $fixture"
   run_esphome clean "$fixture"
   run_esphome compile "$fixture"
+  run_build_tool python scripts/check-frame-registry.py --fixture "$fixture"
 done
 
 status_after="$(git_status)"

@@ -54,6 +54,8 @@ PoolHeater::PoolHeater(InternalGPIOPin* gpio_pin) {
 }
 
 void PoolHeater::setup() {
+    BaseFrame::initialize_registry();
+    ESP_LOGI(POOL_HEATER_TAG, "Registered HWP frame classes: %zu", BaseFrame::get_registry().size());
     ESP_LOGI(POOL_HEATER_TAG, "HWP component revision: %s", HWP_COMPONENT_VERSION);
     ESP_LOGI(POOL_HEATER_TAG, "Restoring state");
     restore_state_();

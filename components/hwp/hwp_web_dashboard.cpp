@@ -200,7 +200,7 @@ void HWPWebDashboard::loop() {
     }
     if (this->events_ != nullptr && should_send) {
         auto payload = this->event_json();
-        this->events_->try_send_nodefer(payload.c_str(), "state");
+        this->events_->try_send_nodefer(payload.c_str(), payload.size(), "state");
         {
             std::lock_guard<std::mutex> lock(this->data_mutex_);
             this->dirty_ = false;
