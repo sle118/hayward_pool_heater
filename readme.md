@@ -49,7 +49,7 @@ Community examples are collected under [docs/success-stories](docs/success-stori
 - **Send Commands:** Control your pool heater by sending commands such as setting the mode, adjusting temperatures, and turning the heater on or off.
 - **Seamless Integration with Home Assistant:** Utilize the powerful capabilities of Home Assistant to automate and monitor your pool heater.
 - **Optional Device-Served Field Dashboard:** When ESPHome `web_server:` is enabled, the component can serve a read-only HWP dashboard directly from the ESP32 at `/hwp`. This tablet-friendly view shows parsed values, recent packets, and simple trends without needing to carry a laptop running the Python annotator.
-- **Optional Bench Simulator:** A separate ESPHome `hwp_simulator` component can run on a second ESP32 and replay fixture-derived heater traffic for bench testing. See [docs/hwp-simulator.md](docs/hwp-simulator.md) for setup, supported playbooks, API entities, and the current CONFIG_5-only echo boundary.
+- **Optional Bench Simulator:** A separate ESPHome `hwp_simulator` component can run on a second ESP32 and replay fixture-derived heater traffic for bench testing. See [docs/hwp-simulator.md](docs/hwp-simulator.md) for setup, supported playbooks, API entities, and CONFIG_1 through CONFIG_6 registry write/echo behavior.
 
 ## Hardware Requirements
 
@@ -101,6 +101,12 @@ By following these detailed steps, you can correctly connect the ESP32 to the Ha
 
 ## Software Setup
 
+Use the `main` branch with the latest stable ESPHome and the ESP-IDF framework. The current revision, `2026.11.03.1`, is verified with ESPHome `2026.10.2`. The ESP-IDF 5 driver, dashboard, simulator, and frame-registration fixes previously developed on `hardware-test/esp-idf5-rmt` are now included in `main`.
+
+Existing installations that explicitly select `hardware-test/esp-idf5-rmt` can change their source to `github://sle118/hayward_pool_heater@main`. During the upgrade, use `refresh: 0s` as shown below and rebuild the firmware to pick up the new component code.
+
+The **Update Sensors** and **Active Mode** switches default to off on a fresh installation. Enable **Update Sensors** to publish helper sensor values. **Active Mode** enables command transmission; follow the [manual validation procedure](docs/testing/manual-hil.md) before enabling control on your heater. The latest registration fix has passed native and firmware build checks; device confirmation is still pending, as recorded in the [issue #18 validation report](docs/testing/issue-18-validation.md).
+
 ### ESPHome Configuration
 
 Create a new ESPHome configuration file (e.g., `pool_heater.yaml`) with the following content:
@@ -145,7 +151,7 @@ climate:
       path: /hwp
 ```
 
-After flashing, open `http://<device-address>/hwp`. The page has **Values**, **Packets**, and **Graphs** tabs. It uses `/hwp/state.json` for initial load and `/hwp/events` for live updates, and it follows the ESPHome web server authentication settings when auth is configured.
+After flashing, open `http://<device-address>/hwp`. The page has **Values**, **Frames**, **Packets**, and **Graphs** tabs. It uses `/hwp/state.json` for initial load and `/hwp/events` for live updates, and it follows the ESPHome web server authentication settings when auth is configured.
 
 `web_ui` options:
 
@@ -156,11 +162,11 @@ After flashing, open `http://<device-address>/hwp`. The page has **Values**, **P
 | `packet_buffer_size` | `80` | Number of recent packets kept in memory for the Packets tab. |
 | `graph_history_size` | `240` | Number of numeric samples kept per graphed field. |
 
-During hardware testing from a branch, make ESPHome refresh the external component source so it does not silently reuse a cached copy:
+During an upgrade or hardware testing, make ESPHome refresh the external component source so it does not silently reuse a cached copy:
 
 ```yaml
 external_components:
-  - source: github://sle118/hayward_pool_heater@hardware-test/esp-idf5-rmt
+  - source: github://sle118/hayward_pool_heater@main
     components: [hwp]
     refresh: 0s
 ```
@@ -169,7 +175,7 @@ For reproducible testing, pin `source` to a commit SHA instead of a moving branc
 
 #### Optional HWP Simulator
 
-For bench testing without a live heater, flash a second ESP32 with the `hwp_simulator` component. The simulator exposes ESPHome API entities for playbooks, start/pause/step/reset controls, command injection, and diagnostics. It can replay known heater packets and currently responds to fixture-backed `CONFIG_5` D06 defrost ECO/NORMAL controller commands.
+For bench testing without a live heater, flash a second ESP32 with the `hwp_simulator` component. The simulator exposes ESPHome API entities for playbooks, start/pause/step/reset controls, command injection, and diagnostics. It replays known heater packets and accepts controller writes to `CONFIG_1` through `CONFIG_6`, echoing the first changed registry packet in each decoded burst. Sensor/status playbook data remains simulator-owned.
 
 ```yaml
 external_components:

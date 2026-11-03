@@ -2,7 +2,7 @@
 
 ## Current Focus
 
-The tmp merge track is closed. The current hardware-test focus has moved from reboot isolation to supervised field validation and repeatable simulator-backed testing: ESP-IDF 5 RMT passive RX is stable on hardware, CONFIG_5 defrost eco/normal active TX is captured as reusable fixture evidence, and a first-class ESPHome simulator node can now replay fixture-derived playbooks through API-controlled entities. Analysis tooling remains the active support track for finding the remaining unknown frame content during field sessions.
+The tmp merge track is closed. The former hardware-test branch work is now included in the recommended `main` branch. The current focus is supervised field validation and repeatable simulator-backed testing: ESP-IDF 5 RMT passive RX is stable on hardware, CONFIG_5 defrost eco/normal active TX is captured as reusable fixture evidence, and a first-class ESPHome simulator node can now replay fixture-derived playbooks through API-controlled entities. Analysis tooling remains the active support track for finding the remaining unknown frame content during field sessions.
 
 ## Testing Track
 

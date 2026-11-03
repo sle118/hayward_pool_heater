@@ -15,6 +15,7 @@ This repo is now developed inside the ESPHome devcontainer. Read:
 
 ## Current State
 
+- `main` is the recommended installation branch and includes the former `hardware-test/esp-idf5-rmt` work plus the issue #18 fix. The hardware-test branch is retained for existing installation references; historical reports keep their original branch provenance.
 - ESPHome external component lives in `components/hwp/`.
 - The component revision stamp lives in `components/hwp/hwp_version.h`. It is logged at setup and shown in `dump_config` as `component_revision`; bump it when asking Home Assistant users to verify that a rebuilt firmware really picked up this repo's latest component code.
 - Devcontainer builds from `ghcr.io/esphome/esphome:latest`, adds declared native/QEMU-adjacent tools, and keeps generated firmware output outside the repo through `/build`.
